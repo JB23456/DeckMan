@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
-
+class DuplicateCardException(message: String) : Exception(message)
 class CardViewModel(private val dao: CardDao) : ViewModel() {
-    val notes: Flow<List<Card>> = dao.observeCards()
+    val cards: Flow<List<Card>> = dao.observeCards()
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
 
@@ -22,9 +22,37 @@ class CardViewModel(private val dao: CardDao) : ViewModel() {
         val cleanedType = cardType.trim()
         val cleanedDescription = cardDescription.trim()
         if (cleanedType != "Creature") {
-            write { dao.insert(Card(cardName = cleanedName, cardType = cleanedType, cost = cost, cardDescription = cleanedDescription, health = null, damage = null)) }
+            write {
+                if (dao.getCardByName(cleanedName) != null) {
+                    throw DuplicateCardException(
+                        "A card with the name $cleanedName already exists."
+                    )
+                }
+
+                dao.insert(Card(
+                    cardName = cleanedName,
+                    cardType = cleanedType,
+                    cost = cost,
+                    cardDescription = cleanedDescription,
+                    health = null,
+                    damage = null)
+                )
+            }
         } else {
-            write { dao.insert(Card(cardName = cleanedName, cardType = cleanedType, cost = cost, cardDescription = cleanedDescription, health = health, damage = damage)) }
+            write {
+                if (dao.getCardByName(cleanedName) != null) {
+                    throw DuplicateCardException(
+                        "A card with the name $cleanedName already exists."
+                    )
+                }
+                dao.insert(Card(
+                    cardName = cleanedName,
+                    cardType = cleanedType,
+                    cost = cost,
+                    cardDescription = cleanedDescription,
+                    health = health,
+                    damage = damage))
+            }
         }
     }
 
@@ -59,7 +87,11 @@ class CardViewModel(private val dao: CardDao) : ViewModel() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (exception: Exception) {
-                _error.value = "Could not save the change. Please try again."
+                if (exception is DuplicateCardException) {
+                    _error.value = exception.message
+                } else {
+                    _error.value = "Could not save the change. Please try again."
+                }
             }
         }
     }

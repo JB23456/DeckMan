@@ -8,6 +8,9 @@ interface CardDao {
     @Query("SELECT * FROM cards ORDER BY cardName ASC")
     fun observeCards(): Flow<List<Card>>
 
+    @Query("SELECT * FROM cards WHERE cardName = :cardName")
+    suspend fun getCardByName(cardName: String): Card?
+
     @Query("UPDATE cards SET cardName = :cardName, cardType = :cardType, cost = :cost, cardDescription = :cardDescription, health = :health, damage = :damage WHERE cardName = :cardName")
     suspend fun updateCard(cardName: String, cardType: String, cost: Int, cardDescription: String, health: Int?, damage: Int?)
 
