@@ -1,91 +1,97 @@
 package com.example.deckman
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
-import com.example.deckman.ui.theme.DeckManTheme
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.deckman.data.AppDatabase
+import com.example.deckman.viewmodel.CardViewModel
+import com.example.deckman.screen.*
+import com.example.deckman.ui.theme.*
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val database = AppDatabase.getInstance(applicationContext)
         setContent {
-            DeckManTheme {
-                DeckManApp()
+            DeckManTheme (dynamicColor = false) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    val model: CardViewModel = viewModel(
+                        factory = CardViewModel.Factory(database.cardDao())
+                    )
+                    CardsApp(model)
+                }
             }
         }
     }
 }
 
-@PreviewScreenSizes
+private enum class Destination(val label: String, @DrawableRes val icon: Int) {
+    DECK("Deck",R.drawable.deck),
+    CARDS("Cards", R.drawable.card),
+    DICE("Dice", R.drawable.dice)
+}
+
 @Composable
-fun DeckManApp() {
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+private fun CardsApp(model: CardViewModel) {
+    var selected by rememberSaveable { mutableStateOf(Destination.DECK) }
+    val error by model.error.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(error) {
+        error?.let {
+            snackbar.showSnackbar(it)
+            model.clearError()
+        }
+    }
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
-            AppDestinations.entries.forEach {
+            Destination.entries.forEach { destination ->
                 item(
+                    selected = selected == destination,
+                    onClick = { selected = destination },
                     icon = {
                         Icon(
-                            painterResource(it.icon),
-                            contentDescription = it.label
+                            painter = painterResource(destination.icon),
+                            contentDescription = destination.label
                         )
                     },
-                    label = { Text(it.label) },
-                    selected = it == currentDestination,
-                    onClick = { currentDestination = it }
+                    label = { Text(destination.label) }
                 )
             }
         }
     ) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding)
-            )
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbar) }
+        ) { padding ->
+            Surface(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .imePadding(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                when (selected) {
+                    Destination.DECK -> DeckScreen(model)
+                    Destination.CARDS -> CardsScreen(model)
+                    Destination.DICE -> DiceScreen(model)
+                }
+            }
         }
-    }
-}
-
-enum class AppDestinations(
-    val label: String,
-    val icon: Int,
-) {
-    HOME("Home", R.drawable.ic_home),
-    FAVORITES("Favorites", R.drawable.ic_favorite),
-    PROFILE("Profile", R.drawable.ic_account_box),
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    DeckManTheme {
-        Greeting("Android")
     }
 }
