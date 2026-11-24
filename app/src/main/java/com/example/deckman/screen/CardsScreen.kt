@@ -1,5 +1,7 @@
 package com.example.deckman.screen
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -7,12 +9,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.deckman.DeckManTheme
 import com.example.deckman.data.Card
 import com.example.deckman.viewmodel.CardViewModel
+import com.example.deckman.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,6 +31,7 @@ fun CardsScreen(model: CardViewModel) {
     var health by rememberSaveable { mutableStateOf("") }
     var damage by rememberSaveable { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<Card?>(null) }
+    var editingCard by remember { mutableStateOf<Card?>(null) }
     val options = listOf("Creature", "Spell", "Item")
     var expanded by remember { mutableStateOf(false) }
     var selectedOptionText by remember { mutableStateOf(options[0]) }
@@ -35,7 +41,16 @@ fun CardsScreen(model: CardViewModel) {
         Text("Your Cards", style = MaterialTheme.typography.headlineMedium)
         Text("A little order. A stronger deck.", style = MaterialTheme.typography.headlineSmall)
         Button(
-            onClick = { showAdd = true },
+            onClick = {
+                cardName = ""
+                cardType = ""
+                selectedOptionText = options[0]
+                cost = ""
+                cardDescription = ""
+                health = ""
+                damage = ""
+                showAdd = true
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(8.dp)
         ) { Text("+ Add card") }
@@ -43,23 +58,53 @@ fun CardsScreen(model: CardViewModel) {
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(cards, key = { it.cardName }) { card ->
                 Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(card.cardName, style = MaterialTheme.typography.titleMedium)
-                        Text(card.cardDescription)
+                    Row(
+                        Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            card.cardName,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                         TextButton(onClick = { pendingDelete = card }) {
-                            Text("Delete card")
+                            Text("Delete")
+                        }
+                        TextButton(onClick = {
+                            editingCard = card
+                            cardName = card.cardName
+                            cardType = card.cardType
+                            selectedOptionText = card.cardType
+                            cost = card.cost.toString()
+                            cardDescription = card.cardDescription
+                            health = card.health?.toString() ?: ""
+                            damage = card.damage?.toString() ?: ""
+                        }) {
+                            Text("Edit")
                         }
                     }
                 }
             }
         }
     }
-    if (showAdd) {
+    if (showAdd || editingCard != null) {
         AlertDialog(
-            onDismissRequest = { showAdd = false },
-            title = { Text("Add a card") },
+            onDismissRequest = {
+                showAdd = false
+                editingCard = null
+            },
+            title = {
+                Text(
+                    if (editingCard == null) "Add a card" else "Edit a card",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        if (editingCard == null) "Add a new card to your deck" else "Update the details in your deck",
+                        style = MaterialTheme.typography.headlineSmall
+                    )
                     Column {
                         Text(
                             text = "Name",
@@ -184,27 +229,51 @@ fun CardsScreen(model: CardViewModel) {
                     enabled = cardName.isNotBlank() && cardType.isNotBlank() &&
                         cost.toIntOrNull() != null && cardDescription.isNotBlank(),
                     onClick = {
-                        model.addCard(
-                            cardName = cardName,
-                            cardType = cardType,
-                            cost = cost.toInt(),
-                            cardDescription = cardDescription,
-                            health = health.toIntOrNull() ?: 0,
-                            damage = damage.toIntOrNull() ?: 0
-                        )
+                        val existingCard = editingCard
+                        if (existingCard == null) {
+                            model.addCard(
+                                cardName = cardName,
+                                cardType = cardType,
+                                cost = cost.toInt(),
+                                cardDescription = cardDescription,
+                                health = health.toIntOrNull() ?: 0,
+                                damage = damage.toIntOrNull() ?: 0
+                            )
+                        } else {
+                            model.updateCard(
+                                existingCardName = existingCard.cardName,
+                                cardName = cardName,
+                                cardType = cardType,
+                                cost = cost.toInt(),
+                                cardDescription = cardDescription,
+                                health = health.toIntOrNull(),
+                                damage = damage.toIntOrNull()
+                            )
+                        }
                         showAdd = false
+                        editingCard = null
                         cardName = ""
                         cardType = ""
+                        selectedOptionText = options[0]
                         cost = ""
                         cardDescription = ""
                         health = ""
                         damage = ""
                     },
                     shape = RoundedCornerShape(8.dp)
-                ) { Text("Save") }
+                ) { Text(
+                    if (editingCard == null) "Add card" else "Save changes",
+                    style = MaterialTheme.typography.headlineSmall
+                )}
             },
             dismissButton = {
-                TextButton(onClick = { showAdd = false }, shape = RoundedCornerShape(8.dp)) { Text("Cancel") }
+                TextButton(
+                    onClick = {
+                        showAdd = false
+                        editingCard = null
+                    },
+                    shape = RoundedCornerShape(8.dp)
+                ) { Text("Cancel") }
             }
         )
     }

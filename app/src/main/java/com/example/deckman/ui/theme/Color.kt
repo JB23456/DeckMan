@@ -1,4 +1,4 @@
-package com.example.deckman
+package com.example.deckman.ui.theme
 import androidx.compose.ui.graphics.Color
 
 val primaryLight = Color(0xFFAB2F00)

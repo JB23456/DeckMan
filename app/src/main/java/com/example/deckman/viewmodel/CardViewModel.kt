@@ -58,14 +58,15 @@ class CardViewModel(private val dao: CardDao) : ViewModel() {
 
     fun deleteCard(card: Card) { write { dao.delete(card) } }
 
-    fun updateCard(cardName: String, cardType: String, cost: Int, cardDescription: String, health: Int?, damage: Int?) {
+    fun updateCard(existingCardName: String, cardName: String, cardType: String, cost: Int, cardDescription: String, health: Int?, damage: Int?) {
+        val cleanedExistingName = existingCardName.trim()
         val cleanedName = cardName.trim()
         val cleanedType = cardType.trim()
         val cleanedDescription = cardDescription.trim()
         if (cleanedType != "Creature") {
-            write { dao.updateCard(cardName = cleanedName, cardType = cleanedType, cost = cost, cardDescription = cleanedDescription, health = null, damage = null) }
+            write { dao.updateCard(existingCardName = cleanedExistingName, cardName = cleanedName, cardType = cleanedType, cost = cost, cardDescription = cleanedDescription, health = null, damage = null) }
         } else {
-            write { dao.updateCard(cardName = cleanedName, cardType = cleanedType, cost = cost, cardDescription = cleanedDescription, health = health, damage = damage) }
+            write { dao.updateCard(existingCardName = cleanedExistingName, cardName = cleanedName, cardType = cleanedType, cost = cost, cardDescription = cleanedDescription, health = health, damage = damage) }
         }
     }
 
