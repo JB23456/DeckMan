@@ -11,7 +11,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.deckman.data.AppDatabase
@@ -25,17 +24,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val database = AppDatabase.getInstance(applicationContext)
         setContent {
-            DeckManTheme (dynamicColor = false) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    val model: CardViewModel = viewModel(
-                        factory = CardViewModel.Factory(database.cardDao())
-                    )
-                    CardsApp(model)
-                }
-            }
+            DeckManTheme(
+                dynamicColor = false,
+                content = {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        val model: CardViewModel = viewModel(
+                            factory = CardViewModel.Factory(database.cardDao())
+                        )
+                        CardsApp(model)
+                    }
+                },
+            )
         }
     }
 }
