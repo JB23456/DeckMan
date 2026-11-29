@@ -18,7 +18,7 @@ fun FragmentActivity.authenticate(
     val canAuth = BiometricManager.from(this).canAuthenticate(AUTHENTICATORS)
     if (canAuth != BiometricManager.BIOMETRIC_SUCCESS) {
         // No lock screen set up, no hardware, etc.
-        onError("Set up a screen lock on your device to access this screen.")
+        onError(getString(R.string.no_lock_screen))
         return
     }
 

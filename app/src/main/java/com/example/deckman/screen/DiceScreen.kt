@@ -36,6 +36,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.random.Random
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 
 @Composable
 fun DiceScreen(model: CardViewModel) {
@@ -121,19 +122,25 @@ fun DiceScreen(model: CardViewModel) {
     }
 
     Column(
-        Modifier.fillMaxSize().padding(16.dp),
+        Modifier
+            .fillMaxSize()
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Dice", style = MaterialTheme.typography.headlineSmall)
-        Text("Dice Roller", style = MaterialTheme.typography.headlineMedium)
-        Text("For first turns and game changing effects", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.dice_header), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.dice_title), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.dice_subtitle), style = MaterialTheme.typography.headlineSmall)
 
-        Card(Modifier.fillMaxWidth().padding(16.dp)) {
+        Card(Modifier
+            .fillMaxWidth()
+            .padding(16.dp)) {
             Text(
-                if (accelerometer.firstOrNull() != null) "SHAKE TO ROLL !!!"
-                else "Accelerometer unavailable",
+                if (accelerometer.firstOrNull() != null) stringResource(R.string.shake_to_roll)
+                else stringResource(R.string.accelerometer_unavailable),
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(6.dp)
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(6.dp)
             )
 
             Image(
@@ -145,18 +152,24 @@ fun DiceScreen(model: CardViewModel) {
                     5 -> R.drawable.roll_5
                     else -> R.drawable.roll_6
                 }),
-                contentDescription = "Dice Roll",
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(16.dp)
+                contentDescription = stringResource(R.string.dice_roll),
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(16.dp)
             )
             Text(
-                "You rolled a $result",
+                stringResource(R.string.result, result),
                 style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(6.dp)
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(6.dp)
             )
             Text(
-                "Ready for your next move?",
+                stringResource(R.string.ready_for_your_next_move),
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(6.dp)
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(6.dp)
             )
         }
     }

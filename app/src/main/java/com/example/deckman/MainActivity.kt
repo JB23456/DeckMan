@@ -1,6 +1,5 @@
 package com.example.deckman
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -20,7 +19,7 @@ import com.example.deckman.viewmodel.*
 import com.example.deckman.screen.*
 import com.example.deckman.ui.theme.*
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -49,10 +48,10 @@ class MainActivity : FragmentActivity() {
     }
 }
 
-private enum class Destination(val label: String, @DrawableRes val icon: Int) {
-    DECK("Deck",R.drawable.deck),
-    CARDS("Cards", R.drawable.card),
-    DICE("Dice", R.drawable.dice)
+private enum class Destination(val label: Int, @DrawableRes val icon: Int) {
+    DECK(R.string.deck, R.drawable.deck),
+    CARDS(R.string.cards, R.drawable.card),
+    DICE(R.string.dice, R.drawable.dice)
 }
 
 @Composable
@@ -96,10 +95,10 @@ private fun CardsApp(model: CardViewModel, sessionModel: SessionViewModel) {
                     icon = {
                         Icon(
                             painter = painterResource(destination.icon),
-                            contentDescription = destination.label
+                            contentDescription = stringResource(destination.label)
                         )
                     },
-                    label = { Text(destination.label) }
+                    label = { Text(stringResource(destination.label)) }
                 )
             }
         }
@@ -136,8 +135,8 @@ private fun LockedPlaceholder(onUnlock: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Cards is locked")
+        Text(stringResource(R.string.cards_is_locked))
         Spacer(Modifier.height(16.dp))
-        Button(onClick = onUnlock) { Text("Unlock") }
+        Button(onClick = onUnlock) { Text(stringResource(R.string.unlock)) }
     }
 }

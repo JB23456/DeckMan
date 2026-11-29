@@ -12,12 +12,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.deckman.DeckManTheme
 import com.example.deckman.data.Card
 import com.example.deckman.viewmodel.CardViewModel
 import com.example.deckman.ui.theme.*
+import com.example.deckman.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,14 +34,16 @@ fun CardsScreen(model: CardViewModel) {
     var damage by rememberSaveable { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<Card?>(null) }
     var editingCard by remember { mutableStateOf<Card?>(null) }
-    val options = listOf("Creature", "Spell", "Item")
+    val options = listOf(stringResource(R.string.creature), stringResource(R.string.spell), stringResource(R.string.item))
     var expanded by remember { mutableStateOf(false) }
     var selectedOptionText by remember { mutableStateOf(options[0]) }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Cards", style = MaterialTheme.typography.headlineSmall)
-        Text("Your Cards", style = MaterialTheme.typography.headlineMedium)
-        Text("A little order. A stronger deck.", style = MaterialTheme.typography.headlineSmall)
+    Column(Modifier
+        .fillMaxSize()
+        .padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(R.string.cards_header), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.cards_title), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.cards_subtitle), style = MaterialTheme.typography.headlineSmall)
         Button(
             onClick = {
                 cardName = ""
@@ -53,8 +57,8 @@ fun CardsScreen(model: CardViewModel) {
             },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(8.dp)
-        ) { Text("+ Add card") }
-        if (cards.isEmpty()) Text("Add your first card using the button.")
+        ) { Text(stringResource(R.string.add_card_button)) }
+        if (cards.isEmpty()) Text(stringResource(R.string.first_card))
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(cards, key = { it.cardName }) { card ->
                 Card(Modifier.fillMaxWidth()) {
@@ -68,7 +72,7 @@ fun CardsScreen(model: CardViewModel) {
                             style = MaterialTheme.typography.bodyMedium
                         )
                         TextButton(onClick = { pendingDelete = card }) {
-                            Text("Delete")
+                            Text(stringResource(R.string.delete))
                         }
                         TextButton(onClick = {
                             editingCard = card
@@ -80,7 +84,7 @@ fun CardsScreen(model: CardViewModel) {
                             health = card.health?.toString() ?: ""
                             damage = card.damage?.toString() ?: ""
                         }) {
-                            Text("Edit")
+                            Text(stringResource(R.string.edit))
                         }
                     }
                 }
@@ -95,19 +99,23 @@ fun CardsScreen(model: CardViewModel) {
             },
             title = {
                 Text(
-                    if (editingCard == null) "Add a card" else "Edit a card",
+                    if (editingCard == null) stringResource(R.string.add_card_title) else stringResource(
+                        R.string.edit_card_title
+                    ),
                     style = MaterialTheme.typography.headlineMedium
                 )
                 },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        if (editingCard == null) "Add a new card to your deck" else "Update the details in your deck",
+                        if (editingCard == null) stringResource(R.string.add_form_subtitle) else stringResource(
+                            R.string.edit_form_subtitle
+                        ),
                         style = MaterialTheme.typography.headlineSmall
                     )
                     Column {
                         Text(
-                            text = "Name",
+                            text = stringResource(R.string.name),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 4.dp)
@@ -122,7 +130,7 @@ fun CardsScreen(model: CardViewModel) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Column(modifier = Modifier.weight(2f)) {
                             Text(
-                                text = "Type",
+                                text = stringResource(R.string.type),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 4.dp)
@@ -166,7 +174,7 @@ fun CardsScreen(model: CardViewModel) {
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Cost",
+                                text = stringResource(R.string.cost),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 4.dp)
@@ -181,7 +189,7 @@ fun CardsScreen(model: CardViewModel) {
 
                     Column {
                         Text(
-                            text = "Description",
+                            text = stringResource(R.string.description),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(bottom = 4.dp)
@@ -192,11 +200,11 @@ fun CardsScreen(model: CardViewModel) {
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
-                    if (selectedOptionText == "Creature") {
+                    if (selectedOptionText == stringResource(R.string.creature)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Health",
+                                    text = stringResource(R.string.health),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(bottom = 4.dp)
@@ -209,7 +217,7 @@ fun CardsScreen(model: CardViewModel) {
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Damage",
+                                    text = stringResource(R.string.damage),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(bottom = 4.dp)
@@ -262,7 +270,9 @@ fun CardsScreen(model: CardViewModel) {
                     },
                     shape = RoundedCornerShape(8.dp)
                 ) { Text(
-                    if (editingCard == null) "Add card" else "Save changes",
+                    if (editingCard == null) stringResource(R.string.add_card_form) else stringResource(
+                        R.string.edit_card_form
+                    ),
                     style = MaterialTheme.typography.headlineSmall
                 )}
             },
@@ -273,23 +283,23 @@ fun CardsScreen(model: CardViewModel) {
                         editingCard = null
                     },
                     shape = RoundedCornerShape(8.dp)
-                ) { Text("Cancel") }
+                ) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
     pendingDelete?.let { card ->
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
-            title = { Text("Delete this card") },
+            title = { Text(stringResource(R.string.delete_confirmation)) },
             text = { Text(card.cardName) },
             confirmButton = {
                 Button(onClick = {
                     model.deleteCard(card)
                     pendingDelete = null
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) { Text("Keep") }
+                TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.keep)) }
             }
         )
     }

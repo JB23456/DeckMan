@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import com.example.deckman.R
 import com.example.deckman.data.Card
 import com.example.deckman.viewmodel.CardViewModel
 import com.example.deckman.ui.theme.*
@@ -26,25 +28,27 @@ fun DeckScreen(model: CardViewModel) {
     }
     val cards by cardsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     val filters = listOf(
-        "All" to "All",
-        "Creatures" to "Creature",
-        "Spells" to "Spell",
-        "Items" to "Item"
+        stringResource(R.string.all) to stringResource(R.string.all),
+        stringResource(R.string.creatures) to stringResource(R.string.creature),
+        stringResource(R.string.spells) to stringResource(R.string.spell),
+        stringResource(R.string.items) to stringResource(R.string.item)
     )
 
     Column(
-        Modifier.fillMaxSize().padding(16.dp),
+        Modifier
+            .fillMaxSize()
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Deck", style = MaterialTheme.typography.headlineSmall)
-        Text("Your Deck", style = MaterialTheme.typography.headlineMedium)
-        Text("Find the card. Make the play.", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.deck_header), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.deck_title), style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.deck_subtitle), style = MaterialTheme.typography.headlineSmall)
 
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Search name or description") },
+            placeholder = { Text(stringResource(R.string.search_placeholder)) },
             singleLine = true
         )
 
@@ -74,9 +78,11 @@ fun DeckScreen(model: CardViewModel) {
             }
         }
 
-        Text("IN YOUR DECK", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.in_your_deck), style = MaterialTheme.typography.headlineSmall)
         if (cards.isEmpty()) {
-            Text("No cards match your search.")
+            Text(stringResource(R.string.no_cards_match), style = MaterialTheme.typography.bodyMedium, modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(16.dp))
         } else {
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(cards, key = { it.cardName }) { card ->
@@ -102,14 +108,16 @@ fun DeckScreen(model: CardViewModel) {
                         }
                         Text(card.cardType, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 12.dp))
                         Text(card.cardDescription, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-                        if (card.cardType == "Creature") {
+                        if (card.cardType == stringResource(R.string.creature)) {
                             Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Text("${card.health} Health", style = MaterialTheme.typography.bodyMedium)
+                                card.health?.let { Text(stringResource(R.string.health_on_card, it), style = MaterialTheme.typography.bodyMedium) }
                                 Text("/", style = MaterialTheme.typography.bodyMedium)
-                                Text("${card.damage} Damage", style = MaterialTheme.typography.bodyMedium)
+                                card.damage?.let { Text(stringResource(R.string.damage_on_card, it), style = MaterialTheme.typography.bodyMedium) }
                             }
                         }
                     }
