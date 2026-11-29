@@ -43,7 +43,7 @@ fun CardsScreen(model: CardViewModel) {
         Button(
             onClick = {
                 cardName = ""
-                cardType = ""
+                cardType = options[0]
                 selectedOptionText = options[0]
                 cost = ""
                 cardDescription = ""

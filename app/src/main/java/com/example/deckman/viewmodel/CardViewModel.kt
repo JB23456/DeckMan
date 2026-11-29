@@ -15,6 +15,13 @@ class CardViewModel(private val dao: CardDao) : ViewModel() {
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
 
+    fun observeCardsByTypeAndNameOrDescription(search: String, type: String): Flow<List<Card>> {
+        return dao.observeCardsByTypeAndNameOrDescription(
+            search = "%${search.trim()}%",
+            type = type
+        )
+    }
+
     fun clearError() { _error.value = null }
 
     fun addCard(cardName: String, cardType: String, cost: Int, cardDescription: String, health: Int, damage: Int) {
